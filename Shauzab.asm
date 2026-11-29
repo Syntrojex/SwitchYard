@@ -309,6 +309,54 @@ getIndex:
     mov di,ax
     pop ax
     ret
+; routeColor: dh,dl = cell. Returns ah = colour for a rail cell.
+; FIX 3: agar cell kisi switch ke route ka pehla cell hai to
+; selected route yellow (0x0E), dusra grey (0x08); warna normal grey 0x07
+routeColor:
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    mov di,dx             ;di = cell jo check karna hai
+    mov si,switchinfo
+    mov ch,0              ;ch = switch number
+rcSw:
+    mov cl,0              ;cl = route number
+rcRt:
+    mov dh,[si]           ;switch row
+    mov dl,[si+1]         ;switch col
+    push ax
+    mov bl,cl
+    mov bh,0
+    mov al,[si+bx+2]      ;route direction
+    call stepDir          ;dx = route ka pehla cell
+    pop ax
+    cmp dx,di
+    jne rcNext
+    mov bl,ch
+    mov bh,0
+    mov ah,0x08           ;not selected
+    cmp cl,[Switches+bx]
+    jne rcOut
+    mov ah,0x0E           ;selected
+    jmp rcOut
+rcNext:
+    inc cl
+    cmp cl,2
+    jb rcRt
+    add si,4
+    inc ch
+    cmp ch,4
+    jb rcSw
+    mov ah,0x07           ;kisi route ka pehla cell nahi
+rcOut:
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    ret
 ;restoreCell: repaints the track at dh and dl after a train has left
 restoreCell:
     push ax
@@ -319,10 +367,10 @@ restoreCell:
     mov ah,0x07
     mov al,0xC4           ;solid horizontal line
     cmp bl,1              ;horizontal rail
-    je rcDraw
+    je rcRail
     mov al,0xB3           ;solid vertical line
     cmp bl,0x10           ;vertical rail
-    jb rcDraw
+    jb rcRail
     cmp bl,0x13
     ja rcStation
     mov al,bl             ;switch is its digit
@@ -333,6 +381,9 @@ restoreCell:
 rcStation:
     mov al,bl             ;station is its letter
     mov ah,0x2F
+    jmp rcDraw
+rcRail:
+    call routeColor       ;ah = sahi colour (route highlight ke saath)
 rcDraw:
     call putChar
     pop di
