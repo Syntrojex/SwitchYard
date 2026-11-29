@@ -24,6 +24,7 @@ gameLoop:
     dec byte [spawnTimer]
     jnz noSpawn
     mov byte [spawnTimer],36   ;new train every 2 seconds
+    call ClearClaims      ;FIX 1: purane claims saaf karo spawn se pehle
     call SpawnTrain
 noSpawn:
     call moveTrains
@@ -51,5 +52,8 @@ gameOver:
 quit:
     call UnhookTimer      ;give the timer back before DOS
     call clrscr
+    mov ah,1              ;FIX 2: cursor wapas laao
+    mov cx,0x0607
+    int 0x10
     mov ax,0x4c00
     int 0x21
