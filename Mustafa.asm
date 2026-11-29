@@ -266,6 +266,14 @@ st_place:       mov ax, di
                 mov [si+6], ax            ; interval of the new train
                 mov [si+8], ax            ; first move after one interval
                 mov word [si+10], 1       ; slot is now active
+
+; draw the newly spawned train at its entrance
+                mov dh, [si]
+                mov dl, [si+2]
+                mov al, [si+4]
+                mov ah, 0x4F
+                call putChar
+
                 mov al, 1
                 jmp st_done
 
