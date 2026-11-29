@@ -358,11 +358,18 @@ nextTrain:
     mov dl,[si+2]         ;col
     mov bx,dx             ;bx = old cell
     call nextCell         ;dh and dl is the wanted cell
-    call CanEnter         ;al=1 free (claimed), al=0 wait
+    call CanEnter
     cmp al,1
-    jne skipTrain         ;blocked, try again next update
+    je trainCanMove
+
+; blocked train: reload its countdown
     mov ax,[si+6]
-    mov [si+8],ax         ;reload countdown -> interval
+    mov [si+8],ax
+    jmp skipTrain
+
+trainCanMove:
+mov ax,[si+6]
+mov [si+8],ax
     mov [si],dh           ;save new position
     mov [si+2],dl
     mov al,[si+4]         ;destination letter
